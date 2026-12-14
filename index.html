@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#191919">
+<title>Pesetto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { color-scheme: dark; --bg: #191919; --card: #222; --bordo: #333; --testo: #efefef; --tenue: #9c9c9c; --blu: #338ced; --verde: #00a888; --arancio: #e76624; --rosso: #ff8a80; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 430px; padding: 12px 12px 200px; background: var(--bg); color: var(--testo); font: 16px system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--bordo); border-radius: 10px; min-height: 44px; }
+  button { min-width: 44px; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  button[aria-pressed="true"] { background: var(--blu); border-color: var(--blu); color: #fff; font-weight: 600; }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  header h1 { flex: 1; margin: 0; font-size: 20px; }
+  .scelta { display: flex; gap: 6px; margin-bottom: 8px; }
+  .scelta button { flex: 1; min-width: 0; padding: 4px; }
+  #giorni small { display: block; font-size: 11px; opacity: .8; }
+  #aggiorna { display: block; margin-left: auto; min-height: 30px; padding: 0 10px; font-size: 12px; color: var(--tenue); }
+  h2 { margin: 14px 0 2px; font-size: 30px; }
+  .tenue { color: var(--tenue); font-size: 14px; }
+  .data { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .data input { padding: 0 8px; }
+  .barra { height: 6px; background: var(--bordo); border-radius: 3px; margin: 12px 0; overflow: hidden; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--verde); }
+  #errore { color: var(--rosso); overflow-wrap: anywhere; margin: 0 0 8px; }
+  #scartate button { width: 100%; margin-bottom: 8px; padding: 8px; text-align: left; color: var(--rosso); border-color: var(--rosso); overflow-wrap: anywhere; }
+  article { background: var(--card); border: 1px solid var(--bordo); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+  article.fatto { border-color: var(--verde); }
+  .nome { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 0; text-align: left; font-size: 18px; font-weight: 700; }
+  .nome span { font-size: 13px; font-weight: 400; color: var(--blu); white-space: nowrap; }
+  .sigla { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 6px; background: var(--blu); color: #fff; font-style: normal; font-size: 13px; }
+  .scheda { margin: 6px 0; padding: 8px 10px; border-left: 3px solid var(--blu); background: var(--bg); border-radius: 8px; font-size: 14px; }
+  .scheda ul { margin: 6px 0 0; padding-left: 18px; }
+  .ultima { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--bordo); border-radius: 10px; }
+  .ultima small { color: var(--tenue); display: block; }
+  .pillole { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .pillole b { padding: 3px 8px; background: var(--bg); border: 1px solid var(--bordo); border-radius: 8px; font-size: 15px; }
+  .ultima button { width: 100%; min-height: 34px; margin-top: 6px; font-size: 13px; color: var(--tenue); }
+  .storico div { margin-top: 8px; }
+  .serie { display: grid; grid-template-columns: 18px 1fr 1fr 44px; gap: 6px; align-items: center; margin-top: 6px; }
+  .serie > span { color: var(--tenue); font-size: 14px; }
+  .serie label { display: flex; align-items: center; gap: 4px; border: 1px solid var(--bordo); border-radius: 10px; padding-right: 8px; background: var(--bg); }
+  .serie input { width: 100%; min-width: 0; border: 0; text-align: center; font-size: 19px; font-weight: 600; }
+  .serie em { color: var(--tenue); font-style: normal; font-size: 13px; }
+  .serie.ok button { background: var(--verde); border-color: var(--verde); }
+  .rec { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; color: var(--tenue); }
+  .rec output { min-width: 46px; text-align: center; color: var(--testo); font-weight: 600; }
+  .rec .avvia { flex: 1; color: var(--testo); }
+  .testo { width: 100%; margin-top: 8px; padding: 0 10px; font-size: 14px; }
+  .riga { display: flex; gap: 6px; margin-top: 8px; }
+  .riga button { flex: 1; }
+  .riga .fine { flex: 2; font-weight: 600; }
+  .fatto .fine { background: var(--verde); border-color: var(--verde); color: #fff; }
+  section { margin-bottom: 14px; }
+  h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--blu); }
+  h3 span { display: block; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--tenue); }
+  .superset { border: 2px solid var(--blu); border-radius: 20px; padding: 10px 6px 0; }
+  .superset article + article { position: relative; margin-top: 26px; }
+  .superset article + article::before { content: "↓ subito dopo, senza pausa"; position: absolute; top: -21px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 600; color: var(--blu); }
+  .cambio { border: 2px solid var(--arancio); background: #2b1d14; border-radius: 16px; padding: 12px; margin-bottom: 14px; }
+  .cambio strong { color: #ff9255; text-transform: uppercase; font-size: 14px; }
+  .dischi { display: flex; gap: 8px; margin-top: 8px; }
+  .disco { flex: 1; text-align: center; border: 1px solid var(--bordo); border-radius: 12px; padding: 6px; background: var(--bg); }
+  .disco small { display: block; color: var(--tenue); }
+  .disco b { font-size: 28px; }
+  .disco.nuovo { border-color: var(--arancio); background: var(--arancio); color: #fff; }
+  .disco.nuovo small { color: #fff; }
+  #recenti ul { list-style: none; padding: 0; margin: 0 0 8px; }
+  #recenti li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordo); font-size: 14px; }
+  #indietro { width: 100%; font-size: 14px; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; max-width: 430px; margin: auto; padding: 8px 12px 12px; background: linear-gradient(transparent, var(--bg) 18%); }
+  #timer { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 10px; border: 2px solid var(--blu); border-radius: 14px; background: var(--card); }
+  #timer.finito { border-color: var(--verde); background: #0f2b25; }
+  #tempo { flex: 1; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #salva { width: 100%; min-height: 54px; background: var(--blu); border-color: var(--blu); color: #fff; font-size: 18px; font-weight: 700; }
+  #toast { display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid var(--bordo); border-radius: 10px; padding: 4px 4px 4px 14px; margin-bottom: 8px; min-height: 52px; }
+  dialog { background: var(--card); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 400px); }
+  dialog label { display: block; margin-bottom: 10px; }
+  dialog label input { width: 100%; padding: 0 10px; }
+  #chiedi .scelta { flex-direction: column; margin: 0; }
+  #chiedi button { min-height: 48px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pesetto</h1>
+  <span id="attesa" class="tenue"></span>
+  <button type="button" id="ingranaggio" aria-label="Impostazioni">⚙️</button>
+</header>
+<p id="errore" role="alert" hidden></p>
+<div id="scartate"></div>
+<div class="scelta" role="group" aria-label="Dove ti alleni" id="luogo">
+  <button type="button" data-l="A casa">Casa</button>
+  <button type="button" data-l="In palestra">Palestra</button>
+</div>
+<div class="scelta" role="group" aria-label="Quale giornata" id="giorni"></div>
+<button type="button" id="aggiorna">Aggiorna piano</button>
+<h2 id="titolo"></h2>
+<div class="tenue" id="info"></div>
+<label class="data tenue" id="quando">Data <input type="date" id="data"></label>
+<div class="barra"><i id="barra"></i></div>
+<main></main>
+<div id="recenti" hidden>
+  <h3>Ultimi salvati</h3>
+  <ul></ul>
+  <button type="button" id="indietro">↶ Annulla ultimo</button>
+</div>
+<footer>
+  <div id="toast" role="status" hidden><span></span><button type="button" id="annulla">Annulla</button></div>
+  <div id="timer" role="timer" hidden><output id="tempo"></output><button type="button" id="piu15">+15 s</button><button type="button" id="stop">Stop</button></div>
+  <button type="button" id="salva" disabled>SALVA ALLENAMENTO</button>
+</footer>
+
+<dialog id="impostazioni">
+  <form method="dialog">
+    <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>Chiave segreta <input id="chiave" type="password" required autocomplete="off"></label>
+    <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button></div>
+  </form>
+</dialog>
+<dialog id="chiedi"><form method="dialog"><p></p><div class="scelta"></div></form></dialog>
+
+<script src="logic.js"></script>
+<script>
+const ATTESA_MS = 5000; // tempo per "Annulla" prima che la seduta parta
+const $ = (id) => document.getElementById(id);
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Prefisso: su github.io lo spazio è condiviso con gli altri tuoi siti.
+const leggi = (nome, se) => JSON.parse(localStorage.getItem('pesetto.' + nome)) ?? se;
+const scrivi = (nome, valore) => localStorage.setItem('pesetto.' + nome, JSON.stringify(valore));
+
+let piano = leggi('piano', []);
+let luogo = 'A casa', giorno = '', previsto = null, giornoDelPrevisto = '';
+let inCorso = false, ripetiInvio = false, vuolePiano = !piano.length;
+
+const oggi = () => giornoRoma(Date.now());
+const breve = (g) => g.split(' · ')[1] ?? g;
+const dataBreve = (d) => new Date(d + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const ripetizioni = (r) => `${r.serie} × ${r.max == null ? 'max' : r.min == null || r.min === r.max ? r.max : `${r.min}-${r.max}`}`;
+const esercizi = (n) => `${n} ${n === 1 ? 'esercizio' : 'esercizi'}`;
+const pillole = (serie) => `<div class="pillole">${serie.map((s) => `<b>${esc(s.kg ? `${s.kg} kg × ${s.rip}` : s.rip)}</b>`).join('')}</div>`;
+
+function mostraErrore(testo) {
+  $('errore').textContent = testo || '';
+  $('errore').hidden = !testo;
+}
+
+let timerToast;
+function avviso(testo, annullabile) {
+  $('toast').querySelector('span').textContent = testo;
+  $('annulla').hidden = !annullabile;
+  $('toast').hidden = false;
+  clearTimeout(timerToast);
+  timerToast = setTimeout(() => { $('toast').hidden = true; }, ATTESA_MS);
+}
+
+function chiedi(testo, scelte) {
+  const d = $('chiedi');
+  d.querySelector('p').textContent = testo;
+  d.querySelector('.scelta').replaceChildren(...scelte.map(([valore, nome]) => el(`<button value="${valore}">${esc(nome)}</button>`)));
+  d.returnValue = '';
+  d.showModal();
+  return new Promise((fatto) => d.addEventListener('close', () => fatto(d.returnValue), { once: true }));
+}
+
+// --- timer: si conta sull'orario di fine, così resta giusto anche se il browser rallenta ---
+let fine = 0, intervallo, sveglio, audio;
+function suona() {
+  navigator.vibrate?.([300, 150, 300]);
+  if (!audio) return;
+  const o = audio.createOscillator();
+  o.connect(audio.destination);
+  o.frequency.value = 880;
+  o.start();
+  o.stop(audio.currentTime + 0.6);
+}
+function tic() {
+  const resta = secondiRimasti(fine, Date.now());
+  $('tempo').textContent = resta ? mmss(resta) : 'Via';
+  $('timer').classList.toggle('finito', !resta);
+  if (resta) return;
+  clearInterval(intervallo);
+  intervallo = null;
+  suona();
+  sveglio?.release();
+}
+async function tieniAcceso() {
+  try { sveglio = await navigator.wakeLock?.request('screen'); } catch {}
+}
+function parti(secondi) {
+  fine = Date.now() + secondi * 1000;
+  // L'audio si prepara qui, dentro un tocco: dal timer il telefono lo bloccherebbe.
+  try { audio ??= new AudioContext(); audio.resume(); } catch {}
+  $('timer').hidden = false;
+  clearInterval(intervallo);
+  intervallo = setInterval(tic, 250);
+  tic();
+  tieniAcceso();
+}
+function ferma() {
+  clearInterval(intervallo);
+  intervallo = null;
+  $('timer').hidden = true;
+  sveglio?.release();
+}
+
+// --- bozza: si salva a ogni tocco, una per giornata ---
+const bozze = () => leggi('bozza', {});
+
+function stato(r) {
+  const salvato = bozze()[r.giornata]?.esercizi[r.ordine];
+  if (salvato?.nome === r.nome) return salvato;
+  const storia = leggi('storia', {})[`${r.giornata}|${r.nome}`];
+  return { nome: r.nome, serie: valoriIniziali(r, storia), rec: r.rec ?? 90, nota: '', fatto: false };
+}
+
+// Il primo tocco dà la data alla seduta.
+function tocca(giornata, cambia) {
+  const tutte = bozze();
+  tutte[giornata] ??= { giornata, inizio: Date.now(), data: '', esercizi: {} };
+  cambia(tutte[giornata]);
+  scrivi('bozza', tutte);
+  disegnaData();
+}
+const annota = (r, st) => tocca(r.giornata, (b) => { b.esercizi[r.ordine] = st; });
+
+// --- schermo ---
+function carta(r, sigla, primoDiCoppia) {
+  const sedute = leggi('storia', {})[`${r.giornata}|${r.nome}`] ?? [], ultima = sedute[0];
+  const st = stato(r);
+  const seduta = (s) => `${pillole(s.serie)}${s.nota ? `<small>${esc(s.nota)}</small>` : ''}`;
+  const a = el(`<article class="${st.fatto ? 'fatto' : ''}">
+    <button type="button" class="nome" aria-expanded="false"><div>${sigla ? `<em class="sigla">${esc(sigla)}</em>` : ''}${esc(r.nome)}</div><span>${esc(ripetizioni(r))}, note</span></button>
+    <div class="scheda" hidden>${esc(r.note || 'Nessuna nota nel piano.')}${r.come.length ? `<ul>${r.come.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>
+    <div class="ultima">${ultima
+      ? `<small>Ultima volta, ${dataBreve(ultima.data)}</small>${seduta(ultima)}
+         <button type="button" class="vedi">Storico (${sedute.length})</button>
+         <div class="storico" hidden>${sedute.map((s) => `<div><small>${dataBreve(s.data)}</small>${seduta(s)}</div>`).join('')}</div>`
+      : '<small>Nessun precedente</small>'}</div>
+    <div class="elenco"></div>
+    <div class="rec">Recupero <button type="button" data-d="-15" aria-label="Meno 15 secondi">−</button><output></output><button type="button" data-d="15" aria-label="Più 15 secondi">+</button><button type="button" class="avvia">Avvia</button></div>
+    <input class="testo" maxlength="500" placeholder="Nota di oggi (facoltativa)" aria-label="Nota">
+    <div class="riga"><button type="button" class="meno">− serie</button><button type="button" class="piu">+ serie</button><button type="button" class="fine">Fatto</button></div>
+  </article>`);
+  const elenco = a.querySelector('.elenco');
+  const disegna = () => {
+    a.querySelector('output').textContent = mmss(st.rec);
+    a.querySelector('.meno').disabled = st.serie.length <= 1;
+    a.querySelector('.piu').disabled = st.serie.length >= 12;
+    elenco.replaceChildren(...st.serie.map((v, i) => el(`<div class="serie ${v.ok ? 'ok' : ''}"><span>${i + 1}</span>
+      <label><input class="kg" inputmode="decimal" maxlength="6" aria-label="Peso serie ${i + 1}" value="${esc(v.kg)}" placeholder="-"><em>kg</em></label>
+      <label><input class="rip" inputmode="numeric" maxlength="3" aria-label="Ripetizioni serie ${i + 1}" value="${esc(v.rip)}" placeholder="max"><em>rip</em></label>
+      <button type="button" data-i="${i}" aria-label="Serie ${i + 1} fatta, avvia recupero">✓</button></div>`)));
+  };
+  disegna();
+  a.querySelector('.testo').value = st.nota;
+
+  a.oninput = (ev) => {
+    const campo = ev.target;
+    if (campo.classList.contains('testo')) st.nota = campo.value;
+    else {
+      const righe = [...elenco.children], i = righe.indexOf(campo.closest('.serie'));
+      if (campo.classList.contains('kg')) {
+        campo.value = campo.value.replace(/[^\d.,]/g, '');
+        cambiaPeso(st.serie, i, campo.value);
+        st.serie.forEach((s, j) => { if (j > i) righe[j].querySelector('.kg').value = s.kg; });
+      } else {
+        campo.value = campo.value.replace(/\D/g, '');
+        st.serie[i].rip = campo.value;
+      }
+    }
+    annota(r, st);
+  };
+
+  a.onclick = (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    if (b.classList.contains('nome')) {
+      const scheda = a.querySelector('.scheda');
+      scheda.hidden = !scheda.hidden;
+      b.setAttribute('aria-expanded', !scheda.hidden);
+    } else if (b.classList.contains('vedi')) {
+      a.querySelector('.storico').hidden = !a.querySelector('.storico').hidden;
+    } else if (b.classList.contains('avvia')) {
+      parti(st.rec);
+    } else if (b.dataset.d) {
+      st.rec = Math.max(15, st.rec + Number(b.dataset.d));
+      disegna();
+      annota(r, st);
+    } else if (b.dataset.i !== undefined) {
+      const v = st.serie[b.dataset.i];
+      v.ok = !v.ok;
+      disegna();
+      annota(r, st);
+      if (v.ok && !primoDiCoppia) parti(st.rec);
+    } else if (b.classList.contains('meno')) {
+      st.serie.pop();
+      disegna();
+      annota(r, st);
+    } else if (b.classList.contains('piu')) {
+      st.serie.push({ ...st.serie.at(-1), ok: false });
+      disegna();
+      annota(r, st);
+    } else if (b.classList.contains('fine')) {
+      if (!st.fatto && !st.serie.some((s) => numero(s.rip) !== null)) return avviso('Scrivi prima le ripetizioni', false);
+      st.fatto = !st.fatto;
+      a.classList.toggle('fatto', st.fatto);
+      annota(r, st);
+      conta();
+    }
+  };
+  return a;
+}
+
+const righe = () => piano.filter((r) => r.giornata === giorno);
+
+function conta() {
+  const es = righe().filter((r) => r.tipo === 'Esercizio');
+  const n = es.filter((r) => stato(r).fatto).length;
+  const riposo = previsto?.riposo && luogo === 'A casa' ? 'Oggi riposo. ' : '';
+  $('info').textContent = piano.length ? `${riposo}${esercizi(es.length)}, fatti ${n}` : 'Nessun piano. Apri le impostazioni, poi Aggiorna piano.';
+  $('barra').style.width = es.length ? (n / es.length) * 100 + '%' : '0';
+  $('salva').disabled = !n;
+}
+
+function disegnaData() {
+  const b = bozze()[giorno];
+  $('quando').hidden = !piano.length;
+  $('data').max = oggi();
+  $('data').value = b?.data || (b ? giornoRoma(b.inizio) : oggi());
+}
+
+function contenuto() {
+  let pesi = null;
+  return blocchi(righe()).map((blocco) => {
+    const r = blocco.righe[0];
+    if (blocco.tipo === 'cambio') {
+      const disco = (kg, n) => `<div class="disco${pesi && kg !== pesi[n] ? ' nuovo' : ''}"><small>Manubrio ${n + 1}</small><b>${esc(kg ?? '-')}</b> kg</div>`;
+      const box = el(`<div class="cambio"><strong>${esc(r.nome)}</strong><div class="dischi">${disco(r.m1, 0)}${disco(r.m2, 1)}</div></div>`);
+      pesi = [r.m1, r.m2];
+      return box;
+    }
+    if (blocco.tipo === 'singolo') return carta(r, r.luogo === 'A casa' ? r.blocco : '', false);
+    const box = el(`<section class="superset"><h3>Superset ${esc(prefisso(r.blocco))}<span>di fila, il recupero parte dopo ${esc(blocco.righe.at(-1).blocco)}</span></h3></section>`);
+    box.append(...blocco.righe.map((e, k) => carta(e, e.blocco, k < blocco.righe.length - 1)));
+    return box;
+  });
+}
+
+function disegnaGiorni() {
+  for (const b of $('luogo').children) b.setAttribute('aria-pressed', b.dataset.l === luogo);
+  const fatti = new Set([...leggi('fatte', []), ...leggi('storico', [])].filter((f) => f.data === oggi()).map((f) => f.giornata));
+  const giornate = [...new Set(piano.filter((r) => r.luogo === luogo).map((r) => r.giornata))];
+  $('giorni').replaceChildren(...giornate.map((g) => {
+    const segno = fatti.has(g) ? 'fatto' : g === previsto?.giornata && !previsto.riposo ? 'oggi' : '';
+    const b = el(`<button type="button" aria-pressed="${g === giorno}">${esc(luogo === 'A casa' ? g.split(' · ')[0] : breve(g))}${segno ? `<small>${segno}</small>` : ''}</button>`);
+    b.onclick = () => { giorno = g; tutto(); };
+    return b;
+  }));
+}
+
+function disegnaStato() {
+  const coda = leggi('coda', []), storico = leggi('storico', []);
+  const inAttesa = coda.filter((v) => !v.errore).length + leggi('daAnnullare', []).length;
+  $('attesa').textContent = inAttesa ? `${inAttesa} da inviare` : '';
+  $('scartate').replaceChildren(...coda.filter((v) => v.errore).map((v) => {
+    const b = el(`<button type="button">${esc(`Non accettata: ${breve(v.giornata)} del ${dataBreve(v.data)} (${v.errore.slice(0, 160)}). Tocca per sistemarla.`)}</button>`);
+    b.onclick = () => scarta(v.id);
+    return b;
+  }));
+  const attesa = new Set(coda.map((v) => v.id));
+  $('recenti').hidden = !storico.length;
+  $('recenti').querySelector('ul').replaceChildren(...storico.map((v) =>
+    el(`<li><span>${esc(`${dataBreve(v.data)}, ${breve(v.giornata)}`)}</span><span>${esercizi(v.n)}${attesa.has(v.id) ? ', in attesa' : ''}</span></li>`)));
+}
+
+function tutto() {
+  if (piano.length && !piano.some((r) => r.giornata === giorno && r.luogo === luogo)) scegliOggi();
+  disegnaGiorni();
+  const nome = giorno ? breve(giorno) : '';
+  $('titolo').textContent = luogo === 'A casa' || !nome ? nome : `${nome} in palestra`;
+  document.querySelector('main').replaceChildren(...contenuto());
+  disegnaData();
+  disegnaStato();
+  conta();
+}
+
+function scegliOggi() {
+  giornoDelPrevisto = oggi();
+  previsto = piano.length ? giornoPrevisto(piano, new Date()) : null;
+  giorno = previsto?.giornata ?? '';
+  luogo = piano.find((r) => r.giornata === giorno)?.luogo ?? 'A casa';
+}
+
+// --- salva, annulla ---
+function salvaSeduta(giornata) {
+  const tutte = bozze(), bozza = tutte[giornata];
+  if (!bozza) return;
+  const male = pesiSbagliati(bozza);
+  if (male.length) return avviso(`Controlla il peso: ${male.join(', ')}`, false);
+  const s = sessione(bozza, crypto.randomUUID());
+  if (!s.righe.length) return;
+  // Prima la coda, poi si toglie la bozza.
+  scrivi('coda', [...leggi('coda', []), { ...s, nonPrima: Date.now() + ATTESA_MS }]);
+  scrivi('storico', [{ id: s.id, giornata, data: s.data, n: s.righe.length, bozza }, ...leggi('storico', [])].slice(0, 10));
+  delete tutte[giornata];
+  scrivi('bozza', tutte);
+  ferma();
+  mostraErrore('');
+  tutto();
+  scrollTo(0, 0);
+  avviso('Salvato', true);
+  setTimeout(() => invia(), ATTESA_MS + 100);
+}
+
+// Toglie l'ultima seduta salvata e rimette in bozza quello che conteneva.
+function annullaSalvata() {
+  const storico = leggi('storico', []);
+  if (!storico.length) return;
+  const voce = storico[0];
+  const nuovo = annullaUltimo({ coda: leggi('coda', []), storico, daAnnullare: leggi('daAnnullare', []) }, Date.now());
+  for (const nome of ['daAnnullare', 'coda', 'storico']) scrivi(nome, nuovo[nome]);
+  const tutte = bozze();
+  if (voce.bozza && !tutte[voce.giornata]) {
+    tutte[voce.giornata] = { ...voce.bozza, tenuta: true };
+    scrivi('bozza', tutte);
+    giorno = voce.giornata;
+    luogo = piano.find((r) => r.giornata === giorno)?.luogo ?? luogo;
+  }
+  $('toast').hidden = true;
+  tutto();
+  invia();
+}
+
+// Una seduta rifiutata si corregge o si butta.
+async function scarta(id) {
+  const voce = leggi('storico', []).find((v) => v.id === id);
+  const scelta = await chiedi('Questa seduta non è stata accettata.', [
+    ...(voce?.bozza ? [['riprendi', 'Rimettila in bozza']] : []), ['scarta', 'Scartala'], ['no', 'Tienila']]);
+  if (scelta !== 'riprendi' && scelta !== 'scarta') return;
+  if (scelta === 'riprendi') {
+    const tutte = bozze();
+    if (tutte[voce.giornata]) return avviso('Prima salva la bozza aperta di quella giornata', false);
+    tutte[voce.giornata] = { ...voce.bozza, tenuta: true };
+    scrivi('bozza', tutte);
+    giorno = voce.giornata;
+    luogo = piano.find((r) => r.giornata === giorno)?.luogo ?? luogo;
+  }
+  scrivi('coda', leggi('coda', []).filter((v) => v.id !== id));
+  scrivi('storico', leggi('storico', []).filter((v) => v.id !== id));
+  // Qualche riga può essere già scritta.
+  scrivi('daAnnullare', [...leggi('daAnnullare', []), id]);
+  mostraErrore('');
+  tutto();
+  invia();
+}
+
+// Una bozza di un giorno passato non si salva né si butta da sola.
+async function bozzaVecchia() {
+  if ($('chiedi').open) return;
+  for (const b of Object.values(bozze())) {
+    const data = giornoRoma(b.inizio);
+    if (data >= oggi() || b.tenuta) continue;
+    const pronta = sessione(b, '').righe.length;
+    const scelta = await chiedi(`Hai una bozza di ${breve(b.giornata)} del ${dataBreve(b.data || data)}${pronta ? '' : ', senza esercizi segnati Fatto'}.`, [
+      ...(pronta ? [['salva', 'Salvala con quella data']] : []), ['riprendi', 'Riprendi'], ['scarta', 'Scarta'],
+    ]);
+    if (scelta === 'salva') salvaSeduta(b.giornata);
+    const tutte = bozze();
+    if (scelta === 'scarta') delete tutte[b.giornata];
+    if (scelta === 'riprendi' && tutte[b.giornata]) {
+      tutte[b.giornata].tenuta = true;
+      giorno = b.giornata;
+      luogo = piano.find((r) => r.giornata === giorno)?.luogo ?? luogo;
+    }
+    scrivi('bozza', tutte);
+    tutto();
+  }
+}
+
+// --- invio. `subito` salta l'attesa di "Annulla": l'app sta andando in secondo piano. ---
+async function invia(subito = false) {
+  const config = leggi('config', null);
+  if (!config) return;
+  if (inCorso) { ripetiInvio = true; return; }
+  inCorso = true;
+  const annulla = leggi('daAnnullare', []);
+  const sessioni = daInviare(leggi('coda', []), subito ? Infinity : Date.now()).map(({ nonPrima, errore, ...s }) => s);
+  const chiedePiano = vuolePiano;
+  try {
+    const risposta = await fetch(config.url, {
+      method: 'POST',
+      body: JSON.stringify({ chiave: config.chiave, sessioni, annulla, piano: chiedePiano }), // niente intestazioni: Apps Script non fa il preflight
+      keepalive: subito,
+      signal: AbortSignal.timeout(90000),
+    });
+    const r = await risposta.json();
+    if (!r.ok) {
+      mostraErrore(r.errore === 'chiave' ? 'Chiave errata: controlla le impostazioni (⚙️).' : 'Errore dello script: ' + r.errore);
+      return;
+    }
+    scrivi('coda', dopoInvio(leggi('coda', []), r.salvati, r.scartati, r.annullati));
+    scrivi('daAnnullare', leggi('daAnnullare', []).filter((id) => !r.annullati.includes(id)));
+    const prima = JSON.stringify([piano, leggi('storia', {})]);
+    if (r.storia) scrivi('storia', r.storia);
+    if (r.fatte) scrivi('fatte', r.fatte);
+    if (chiedePiano) vuolePiano = false;
+    if (r.piano?.length) {
+      piano = r.piano;
+      scrivi('piano', piano);
+      avviso(`Piano aggiornato: ${piano.length} righe`, false);
+    }
+    mostraErrore(r.errore ? 'Non tutto aggiornato. ' + r.errore.slice(0, 200)
+      : r.scartati.length ? 'Una seduta non è stata accettata: vedi sopra.' : '');
+    // Si ridisegna solo se è cambiato qualcosa e non stai scrivendo, altrimenti si chiude la tastiera.
+    const scrive = document.querySelector('main').contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+    if (!scrive && prima !== JSON.stringify([piano, leggi('storia', {})])) tutto();
+    else disegnaGiorni();
+  } catch {
+    mostraErrore(sessioni.length || annulla.length || chiedePiano
+      ? (navigator.onLine ? 'Non inviato: lo script non risponde. Riprovo alla prossima apertura.' : 'Senza rete: parte quando torna.')
+      : '');
+  } finally {
+    inCorso = false;
+    disegnaStato();
+    if (ripetiInvio) { ripetiInvio = false; invia(); }
+  }
+}
+
+// --- comandi ---
+$('luogo').onclick = (ev) => {
+  const l = ev.target.dataset.l;
+  if (!l || l === luogo) return;
+  const g = previsto && piano.find((r) => r.giornata === previsto.giornata)?.luogo === l
+    ? previsto.giornata : piano.find((r) => r.luogo === l)?.giornata;
+  if (!g) return avviso('Nel piano non ci sono giornate qui', false);
+  luogo = l;
+  giorno = g;
+  tutto();
+};
+$('data').onchange = () => { if ($('data').value) tocca(giorno, (b) => { b.data = $('data').value; }); };
+$('salva').onclick = () => salvaSeduta(giorno);
+$('annulla').onclick = annullaSalvata;
+$('indietro').onclick = async () => {
+  const voce = leggi('storico', [])[0];
+  if (!voce) return;
+  if (await chiedi(`Annullare ${breve(voce.giornata)} del ${dataBreve(voce.data)}?`, [['si', 'Annulla la seduta'], ['no', 'Lascia']]) === 'si') annullaSalvata();
+};
+$('piu15').onclick = () => parti(secondiRimasti(fine, Date.now()) + 15);
+$('stop').onclick = ferma;
+$('aggiorna').onclick = () => {
+  if (!leggi('config', null)) return $('ingranaggio').click();
+  vuolePiano = true;
+  avviso('Rileggo il piano', false);
+  invia();
+};
+$('ingranaggio').onclick = () => {
+  const config = leggi('config', {});
+  $('url').value = config.url || '';
+  $('chiave').value = config.chiave || '';
+  $('impostazioni').returnValue = '';
+  $('impostazioni').showModal();
+};
+$('impostazioni').onclose = () => {
+  if ($('impostazioni').returnValue !== 'ok') return;
+  scrivi('config', { url: $('url').value.trim(), chiave: $('chiave').value.trim() });
+  mostraErrore('');
+  invia();
+};
+
+addEventListener('online', () => invia());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (giornoDelPrevisto !== oggi()) { scegliOggi(); tutto(); }
+    if (intervallo) { tic(); tieniAcceso(); }
+    bozzaVecchia();
+    return invia();
+  }
+  // Chi esce dall'app non annulla più: parte tutto adesso, perché in secondo piano i timer si fermano.
+  scrivi('coda', leggi('coda', []).map((v) => ({ ...v, nonPrima: 0 })));
+  if (leggi('coda', []).some((v) => !v.errore) || leggi('daAnnullare', []).length) invia(true);
+});
+
+// Le sedute rifiutate si riprovano a ogni apertura: se il guasto è stato sistemato, partono.
+scrivi('coda', leggi('coda', []).map(({ errore, ...v }) => v));
+navigator.storage?.persist?.();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+scegliOggi();
+tutto();
+bozzaVecchia();
+if (leggi('config', null)) invia();
+else $('ingranaggio').click();
+</script>
+</body>
+</html>
