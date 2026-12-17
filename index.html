@@ -8,6 +8,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
+  @font-face { font-family: "Pixelify Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/pixelify-sans-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
+  @font-face { font-family: "Pixelify Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/pixelify-sans-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1EFF; }
+  /* le cifre vengono da VT323: nel Pixelify Sans il 2 e il 5 sono identici */
+  @font-face { font-family: "Cifre"; font-style: normal; font-weight: 400 700; font-display: swap; size-adjust: 125%; src: url("fonts/vt323-latin.woff2") format("woff2"); unicode-range: U+0030-0039; }
   :root { color-scheme: light dark; --bg: #fff; --card: #f4f6fb; --bordo: #c9d1df; --testo: #151b26; --tenue: #5a6478; --blu: #1f5fbf; --verde: #247a52; --arancio: #c4501c; --rosso: #b3261e; --su: #fff; }
   @media (prefers-color-scheme: dark) { :root { --bg: #14171d; --card: #1b1f27; --bordo: #343c4c; --testo: #e8ecf4; --tenue: #9aa4b8; --blu: #6c9bff; --verde: #3fb27f; --arancio: #ff8f55; --rosso: #ff8a80; --su: #0e1116; } }
   * { box-sizing: border-box; }
@@ -42,6 +46,8 @@
   #scartate button { width: 100%; margin-bottom: 8px; padding: 8px; text-align: left; color: var(--rosso); border-color: var(--rosso); overflow-wrap: anywhere; }
   article { background: var(--card); border: 1px solid var(--bordo); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
   article.fatto { border-color: var(--verde); }
+  main > article { border: 2px solid var(--blu); }
+  main > article.fatto { border-color: var(--verde); }
   .nome { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 0; text-align: left; font-size: 18px; font-weight: 700; }
   .nome span { font-size: 13px; font-weight: 400; color: var(--blu); white-space: nowrap; }
   .sigla { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 6px; background: var(--blu); color: var(--su); font-style: normal; font-size: 13px; }
@@ -113,7 +119,28 @@
   .riparti .scelta button[aria-pressed="true"] { background: var(--arancio); border-color: var(--arancio); }
   #vai { width: 100%; min-height: 50px; margin-bottom: 12px; font-weight: 700; background: var(--arancio); border-color: var(--arancio); color: var(--su); }
   #annulla-giro { width: 100%; margin-bottom: 12px; }
+  /* Il giochino degli Esercizi: scuro in tutti e due i temi, come in Allorino */
+  .hud { --oro: #f0b63a; --crema: #f1ede4; --spento: #2e2c28; --gioco: "Cifre", "Pixelify Sans", ui-monospace, monospace; margin: 0 0 14px; padding: 12px; border-radius: 14px; background: #201f1c; border: 1px solid #34322e; color: var(--crema); }
+  .hud .alto { display: flex; gap: 12px; align-items: center; }
+  .hud .medaglia { flex: none; width: 64px; height: 71px; position: relative; }
+  .hud .medaglia svg { width: 100%; height: 100%; }
+  .hud .medaglia b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 32px/1 var(--gioco); color: var(--oro); padding-top: 4px; }
+  .hud .titolo { font: 700 22px/1.1 var(--gioco); }
+  .hud .sotto { font-size: 12.5px; color: #9a968d; margin-top: 3px; }
+  .hud .xp { display: flex; gap: 2px; margin-top: 12px; }
+  .hud .xp i { flex: 1; height: 14px; background: var(--spento); border-radius: 1px; }
+  .hud .xp i.p { background: var(--oro); }
+  .hud .xpnum { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font: 400 14px/1.1 var(--gioco); margin-top: 7px; }
+  .hud .attr { display: grid; gap: 6px; margin-top: 12px; }
+  .hud .attr > div { display: grid; grid-template-columns: 10px 1fr 40px 60px 54px; gap: 8px; align-items: center; font-size: 12.5px; }
+  .hud .attr .area { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .hud .attr em { font: 700 13px/1 var(--gioco); font-style: normal; color: var(--c); }
+  .hud .mini { display: flex; gap: 2px; }
+  .hud .mini i { flex: 1; height: 8px; background: var(--spento); border-radius: 1px; }
+  .hud .mini i.p { background: var(--c); }
+  .hud .attr small { font: 400 13px/1 var(--gioco); color: #9a968d; text-align: right; white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .foglio, .tendine .chev { transition: none; } }
+  dialog:focus { outline: none; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -167,14 +194,14 @@
 <section class="foglio" id="f-bil" aria-label="Grafici bilancia"><h3>Bilancia</h3><div class="imm"></div></section>
 <section class="foglio" id="f-ese" aria-label="Grafici allenamento"><h3>Esercizi</h3><div class="imm"></div></section>
 
-<dialog id="impostazioni">
+<dialog id="impostazioni" tabindex="-1" autofocus>
   <form method="dialog">
     <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label>Chiave segreta <input id="chiave" type="password" required autocomplete="off"></label>
     <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button></div>
   </form>
 </dialog>
-<dialog id="chiedi"><form method="dialog"><p></p><div class="scelta"></div></form></dialog>
+<dialog id="chiedi" tabindex="-1" autofocus><form method="dialog"><p></p><div class="scelta"></div></form></dialog>
 
 <script src="logic.js"></script>
 <script>
@@ -218,6 +245,7 @@ function chiedi(testo, scelte) {
   d.querySelector('.scelta').replaceChildren(...scelte.map(([valore, nome]) => el(`<button value="${valore}">${esc(nome)}</button>`)));
   d.returnValue = '';
   d.showModal();
+  d.focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
   return new Promise((fatto) => d.addEventListener('close', () => fatto(d.returnValue), { once: true }));
 }
 
@@ -286,7 +314,7 @@ function carta(r, sigla, primoDiCoppia) {
          <div class="storico" hidden>${sedute.map((s) => `<div><small>${dataBreve(s.data)}</small>${seduta(s)}</div>`).join('')}</div>`
       : '<small>Nessun precedente</small>'}</div>
     <div class="elenco"></div>
-    <div class="rec">Recupero <button type="button" data-d="-15" aria-label="Meno 15 secondi">−</button><output></output><button type="button" data-d="15" aria-label="Più 15 secondi">+</button><button type="button" class="avvia">Avvia</button></div>
+    <div class="rec"${primoDiCoppia ? ' hidden' : ''}>Recupero <button type="button" data-d="-15" aria-label="Meno 15 secondi">−</button><output></output><button type="button" data-d="15" aria-label="Più 15 secondi">+</button><button type="button" class="avvia">Avvia</button></div>
     <input class="testo" maxlength="500" placeholder="Nota di oggi (facoltativa)" aria-label="Nota">
     <div class="riga"><button type="button" class="meno">− serie</button><button type="button" class="piu">+ serie</button><button type="button" class="fine">Fatto</button></div>
   </article>`);
@@ -341,6 +369,7 @@ function carta(r, sigla, primoDiCoppia) {
       disegna();
       annota(r, st);
       if (v.ok && !primoDiCoppia) parti(st.rec);
+      if (v.ok && !st.fatto && st.serie.every((s) => s.ok)) segnaFatto(false); // tutte le serie spuntate: «Fatto» da solo
     } else if (b.classList.contains('meno')) {
       st.serie.pop();
       disegna();
@@ -350,13 +379,16 @@ function carta(r, sigla, primoDiCoppia) {
       disegna();
       annota(r, st);
     } else if (b.classList.contains('fine')) {
-      if (!st.fatto && !st.serie.some((s) => numero(s.rip) !== null)) return avviso('Scrivi prima le ripetizioni', false);
-      st.fatto = !st.fatto;
-      a.classList.toggle('fatto', st.fatto);
-      annota(r, st);
-      conta();
+      segnaFatto(true);
     }
   };
+  function segnaFatto(manuale) {
+    if (!st.fatto && !st.serie.some((s) => numero(s.rip) !== null)) return manuale ? avviso('Scrivi prima le ripetizioni', false) : undefined;
+    st.fatto = !st.fatto;
+    a.classList.toggle('fatto', st.fatto);
+    annota(r, st);
+    conta();
+  }
   return a;
 }
 
@@ -610,6 +642,7 @@ $('ingranaggio').onclick = () => {
   $('chiave').value = config.chiave || '';
   $('impostazioni').returnValue = '';
   $('impostazioni').showModal();
+  $('impostazioni').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
 };
 $('impostazioni').onclose = () => {
   if ($('impostazioni').returnValue !== 'ok') return;
@@ -624,10 +657,27 @@ const SCHEDE = { 't-bil': ['f-bil', 'Bilancia'], 't-ese': ['f-ese', 'Allenamento
 function chiudiFogli() {
   for (const [t, [f]] of Object.entries(SCHEDE)) { $(t).setAttribute('aria-expanded', 'false'); $(f).classList.remove('aperto'); }
 }
+// Livello per gruppo muscolare, dal blocco JSON che il job dei grafici scrive su Notion. Colori come i quadratini delle Giornate.
+const COLORI_GRUPPO = { Petto: '#6c9bff', Schiena: '#3fb27f', Gambe: '#ff8f55', Spalle: '#b48cff' };
+function hud(g) {
+  if (!g) return '<p class="tenue">Il livello arriva dopo il prossimo aggiornamento dei grafici.</p>';
+  const barra = (p, n, cls) => `<div class="${cls}">${Array.from({ length: n }, (_, i) => (i < tacche(p, n) ? '<i class="p"></i>' : '<i></i>')).join('')}</div>`;
+  const gruppi = Object.entries(COLORI_GRUPPO).map(([nome, c]) => {
+    const x = g.gruppi?.[nome] ?? { livello: 0, progresso: 0, mancano: 0 };
+    return `<div style="--c:${c}"><i class="area"></i>${esc(nome)}<em>LV ${esc(x.livello)}</em>${barra(x.progresso, 6, 'mini')}<small>-${esc(x.mancano)} XP</small></div>`;
+  }).join('');
+  return `<div class="hud" role="group" aria-label="Livello">
+    <div class="alto"><div class="medaglia"><svg viewBox="0 0 74 82" aria-hidden="true"><path d="M37 2 70 21V61L37 80 4 61V21Z" fill="#f0b63a"/><path d="M37 11 62 25.5V56.5L37 71 12 56.5V25.5Z" fill="#1f1d18"/></svg><b>${esc(g.livello)}</b></div>
+      <div><div class="titolo">${esc(g.titolo)}</div><div class="sotto">Dai massimali stimati di Petto, Schiena, Gambe e Spalle</div></div></div>
+    ${barra(g.progresso, 24, 'xp')}
+    <div class="xpnum"><span>XP ${esc(g.xp)} su ${esc(g.xp_prossimo)}</span><span>Mancano ${esc(g.mancano)} XP al livello ${esc(g.livello + 1)}</span></div>
+    <div class="attr">${gruppi}</div></div>`;
+}
 function disegnaFoglio(f, nome) {
   const box = $(f).querySelector('.imm');
-  const imm = grafici?.find((g) => g.nome === nome)?.immagini ?? [];
-  box.replaceChildren(...(imm.length ? imm.map((i) => el(`<figure style="margin:0"><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption class="tenue">${esc(i.didascalia)}</figcaption>` : ''}</figure>`))
+  const pagina = grafici?.find((g) => g.nome === nome);
+  const imm = pagina?.immagini ?? [];
+  box.replaceChildren(...(nome === 'Allenamento' ? [el(hud(pagina?.gioco))] : []), ...(imm.length ? imm.map((i) => el(`<figure style="margin:0"><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption class="tenue">${esc(i.didascalia)}</figcaption>` : ''}</figure>`))
     : [el('<p class="tenue">Nessuna immagine su Notion.</p>')]));
 }
 async function caricaGrafici() {

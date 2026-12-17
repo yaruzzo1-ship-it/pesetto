@@ -105,9 +105,12 @@ function dopoInvio(coda, salvati, scartati, annullati) {
     .map((v) => (errori.has(v.id) ? { ...v, errore: errori.get(v.id) } : v));
 }
 
+// Quante tacche accese su `n` per un progresso 0-1 (quello che arriva da Notion potrebbe essere strano).
+const tacche = (progresso, n) => Math.max(0, Math.min(n, Math.round((Number(progresso) || 0) * n)));
+
 if (typeof module !== 'undefined') {
   module.exports = {
     giornoRoma, numero, prefisso, blocchi, valoriIniziali, cambiaPeso, giornoPrevisto, sessione,
-    pesiSbagliati, secondiRimasti, annullaUltimo, daInviare, dopoInvio,
+    pesiSbagliati, secondiRimasti, annullaUltimo, daInviare, dopoInvio, tacche,
   };
 }
