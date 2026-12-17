@@ -21,7 +21,17 @@
   .scelta { display: flex; gap: 6px; margin-bottom: 8px; }
   .scelta button { flex: 1; min-width: 0; padding: 4px; }
   #giorni small { display: block; font-size: 11px; opacity: .8; }
-  #aggiorna { display: block; margin-left: auto; min-height: 30px; padding: 0 10px; font-size: 12px; color: var(--tenue); }
+  .schedule { margin: 0 0 12px; padding: 10px 12px 8px; border: 2px solid var(--blu); border-radius: 14px; background: color-mix(in srgb, var(--blu) 8%, var(--bg)); }
+  .sch-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sch-testa h2 { margin: 0; font-size: 14px; color: var(--tenue); font-weight: 600; }
+  #aggiorna { min-height: 36px; padding: 0 10px; font-size: 13px; color: var(--tenue); }
+  .sch-oggi { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+  .sch-oggi.riposo { color: var(--tenue); }
+  .sch-oggi .fatto-oggi { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--verde) 18%, var(--bg)); color: var(--verde); }
+  .sch-domani { margin: 0; font-size: 15px; color: var(--tenue); }
+  .sch-domani b { color: var(--testo); font-weight: 600; }
+  .discreto { margin-top: 6px; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--tenue); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+  .discreto[aria-expanded="true"] { color: var(--testo); }
   h2 { margin: 14px 0 2px; font-size: 30px; }
   .tenue { color: var(--tenue); font-size: 14px; }
   .data { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
@@ -97,8 +107,7 @@
   .foglio img { display: block; width: 100%; height: auto; margin: 0 0 12px; border: 1px solid var(--bordo); border-radius: 12px; background: #fff; }
   .foglio .imm { padding: 0 14px; }
   .foglio figcaption, .foglio .tenue { padding: 0 14px 10px; }
-  .riparti { margin: 4px 0 10px; border: 2px solid var(--arancio); border-radius: 14px; background: color-mix(in srgb, var(--arancio) 12%, var(--bg)); padding: 0 12px; }
-  .riparti summary { display: flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; }
+  .riparti { margin: 6px 0 4px; padding: 10px 12px 0; border: 2px solid var(--arancio); border-radius: 12px; background: color-mix(in srgb, var(--arancio) 12%, var(--bg)); }
   .riparti p { margin: 0 0 8px; font-size: 14px; }
   .riparti .scelta { margin-bottom: 8px; }
   .riparti .scelta button[aria-pressed="true"] { background: var(--arancio); border-color: var(--arancio); }
@@ -116,20 +125,25 @@
 </header>
 <p id="errore" role="alert" hidden></p>
 <div id="scartate"></div>
+<!-- 1. cosa devo fare oggi e domani; 2. se ho saltato un giorno, qui vicino; 3. poi scelgo dove e quale giornata -->
+<section class="schedule" aria-label="Schedule">
+  <div class="sch-testa"><h2>Oggi in Schedule</h2><button type="button" id="aggiorna">Aggiorna piano</button></div>
+  <p class="sch-oggi" id="sch-oggi"></p>
+  <p class="sch-domani" id="sch-domani"></p>
+  <button type="button" id="salto" class="discreto" aria-expanded="false" aria-controls="riparti">Ho saltato un giorno</button>
+  <div class="riparti" id="riparti" hidden>
+    <p>Scegli la giornata che inizia oggi. Le giornate a casa dopo si spostano di conseguenza su Notion.</p>
+    <div class="scelta" id="da-oggi" role="group" aria-label="Da oggi inizia"></div>
+    <p class="tenue" id="giro"></p>
+    <button type="button" id="vai">Aggiorna routine su Notion</button>
+    <button type="button" id="annulla-giro" hidden>↶ Annulla il cambio</button>
+  </div>
+</section>
 <div class="scelta" role="group" aria-label="Dove ti alleni" id="luogo">
   <button type="button" data-l="A casa">Casa</button>
   <button type="button" data-l="In palestra">Palestra</button>
 </div>
 <div class="scelta" role="group" aria-label="Quale giornata" id="giorni"></div>
-<button type="button" id="aggiorna">Aggiorna piano</button>
-<details class="riparti" id="riparti">
-  <summary>Ho saltato un giorno: cambia la routine</summary>
-  <p>Scegli la giornata che inizia oggi. Le giornate a casa dopo si spostano di conseguenza su Notion.</p>
-  <div class="scelta" id="da-oggi" role="group" aria-label="Da oggi inizia"></div>
-  <p class="tenue" id="giro"></p>
-  <button type="button" id="vai">Aggiorna routine su Notion</button>
-  <button type="button" id="annulla-giro" hidden>↶ Annulla il cambio</button>
-</details>
 <h2 id="titolo"></h2>
 <div class="tenue" id="info"></div>
 <label class="data tenue" id="quando">Data <input type="date" id="data"></label>
@@ -416,6 +430,7 @@ function tutto() {
   document.querySelector('main').replaceChildren(...contenuto());
   disegnaData();
   disegnaStato();
+  disegnaSchedule();
   disegnaRiparti();
   conta();
 }
@@ -645,9 +660,24 @@ for (const [t, [f, nome]] of Object.entries(SCHEDE)) {
 
 // --- «Da oggi inizia la giornata X»: lo script riallinea routine e giorni su Notion ---
 let daOggi = '';
+// «Oggi in Schedule»: la giornata a casa del giorno e quella di domani, dai giorni del Piano su Notion.
+function disegnaSchedule() {
+  const giornata = (spostamento) => {
+    const r = giornoPrevisto(piano, new Date(Date.now() + spostamento * 86400000));
+    return r.riposo || !r.giornata ? null : r.giornata;
+  };
+  const fatti = new Set([...leggi('fatte', []), ...leggi('storico', [])].filter((f) => f.data === oggi()).map((f) => f.giornata));
+  document.querySelector('.schedule').hidden = !piano.length;
+  const oggiG = giornata(0), domaniG = giornata(1);
+  $('sch-oggi').className = 'sch-oggi' + (oggiG ? '' : ' riposo');
+  $('sch-oggi').replaceChildren(oggiG ? oggiG : 'Riposo', ...(oggiG && fatti.has(oggiG) ? [el('<span class="fatto-oggi">fatto</span>')] : []));
+  $('sch-domani').replaceChildren('Domani: ', el(`<b>${esc(domaniG || 'riposo')}</b>`));
+}
+
 function disegnaRiparti() {
   const giri = [...new Set(piano.filter((r) => r.luogo === 'A casa').map((r) => r.giornata))];
-  $('riparti').hidden = !giri.length;
+  $('salto').hidden = !giri.length;
+  if (!giri.length) $('riparti').hidden = true;
   daOggi ||= previsto?.giornata && giri.includes(previsto.giornata) ? previsto.giornata : giri[0];
   $('da-oggi').replaceChildren(...giri.map((g) => {
     const b = el(`<button type="button" aria-pressed="${g === daOggi}">Da oggi ${esc(g.split(' · ')[0])}</button>`);
@@ -676,6 +706,10 @@ async function chiamaGiro(corpo, avvisoOk) {
     $('vai').disabled = false;
   }
 }
+$('salto').onclick = () => {
+  $('riparti').hidden = !$('riparti').hidden;
+  $('salto').setAttribute('aria-expanded', !$('riparti').hidden);
+};
 $('vai').onclick = () => chiamaGiro({ riallinea: { giornata: daOggi, data: oggi() } }, 'Routine aggiornata su Notion');
 $('annulla-giro').onclick = () => chiamaGiro({ annullaRiallinea: true }, 'Cambio annullato');
 
