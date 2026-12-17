@@ -36,7 +36,7 @@ function valoriIniziali(riga, sedute) {
   return Array.from({ length: riga.serie }, (_, i) => {
     const prima = ultime[i] ?? ultime.at(-1);
     return {
-      kg: riga.kg ?? (riga.luogo === 'In palestra' ? prima?.kg ?? '' : ''),
+      kg: riga.kg ?? prima?.kg ?? '',
       rip: (riga.max == null || riga.min == null ? prima?.rip : riga.min) ?? '',
       ok: false,
     };

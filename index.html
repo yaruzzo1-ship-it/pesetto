@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#191919">
+<meta name="theme-color" content="#1f5fbf">
 <title>Pesetto</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
-  :root { color-scheme: dark; --bg: #191919; --card: #222; --bordo: #333; --testo: #efefef; --tenue: #9c9c9c; --blu: #338ced; --verde: #00a888; --arancio: #e76624; --rosso: #ff8a80; }
+  :root { color-scheme: light dark; --bg: #fff; --card: #f4f6fb; --bordo: #c9d1df; --testo: #151b26; --tenue: #5a6478; --blu: #1f5fbf; --verde: #247a52; --arancio: #c4501c; --rosso: #b3261e; --su: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14171d; --card: #1b1f27; --bordo: #343c4c; --testo: #e8ecf4; --tenue: #9aa4b8; --blu: #6c9bff; --verde: #3fb27f; --arancio: #ff8f55; --rosso: #ff8a80; --su: #0e1116; } }
   * { box-sizing: border-box; }
-  body { margin: 0 auto; max-width: 430px; padding: 12px 12px 200px; background: var(--bg); color: var(--testo); font: 16px system-ui, sans-serif; }
+  body { margin: 0 auto; max-width: 430px; padding: 12px 12px 230px; background: var(--bg); color: var(--testo); font: 16px system-ui, sans-serif; }
   button, input { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--bordo); border-radius: 10px; min-height: 44px; }
   button { min-width: 44px; cursor: pointer; }
   button:disabled { opacity: .4; cursor: default; }
-  button[aria-pressed="true"] { background: var(--blu); border-color: var(--blu); color: #fff; font-weight: 600; }
+  button[aria-pressed="true"] { background: var(--blu); border-color: var(--blu); color: var(--su); font-weight: 600; }
   header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
   header h1 { flex: 1; margin: 0; font-size: 20px; }
   .scelta { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -33,7 +34,7 @@
   article.fatto { border-color: var(--verde); }
   .nome { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 0; text-align: left; font-size: 18px; font-weight: 700; }
   .nome span { font-size: 13px; font-weight: 400; color: var(--blu); white-space: nowrap; }
-  .sigla { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 6px; background: var(--blu); color: #fff; font-style: normal; font-size: 13px; }
+  .sigla { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 6px; background: var(--blu); color: var(--su); font-style: normal; font-size: 13px; }
   .scheda { margin: 6px 0; padding: 8px 10px; border-left: 3px solid var(--blu); background: var(--bg); border-radius: 8px; font-size: 14px; }
   .scheda ul { margin: 6px 0 0; padding-left: 18px; }
   .ultima { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--bordo); border-radius: 10px; }
@@ -55,35 +56,55 @@
   .riga { display: flex; gap: 6px; margin-top: 8px; }
   .riga button { flex: 1; }
   .riga .fine { flex: 2; font-weight: 600; }
-  .fatto .fine { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .fatto .fine { background: var(--verde); border-color: var(--verde); color: var(--su); }
   section { margin-bottom: 14px; }
   h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--blu); }
   h3 span { display: block; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--tenue); }
   .superset { border: 2px solid var(--blu); border-radius: 20px; padding: 10px 6px 0; }
   .superset article + article { position: relative; margin-top: 26px; }
   .superset article + article::before { content: "↓ subito dopo, senza pausa"; position: absolute; top: -21px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 600; color: var(--blu); }
-  .cambio { border: 2px solid var(--arancio); background: #2b1d14; border-radius: 16px; padding: 12px; margin-bottom: 14px; }
-  .cambio strong { color: #ff9255; text-transform: uppercase; font-size: 14px; }
+  .cambio { border: 2px solid var(--arancio); background: color-mix(in srgb, var(--arancio) 14%, var(--bg)); border-radius: 16px; padding: 12px; margin-bottom: 14px; }
+  .cambio strong { color: var(--arancio); text-transform: uppercase; font-size: 14px; }
   .dischi { display: flex; gap: 8px; margin-top: 8px; }
   .disco { flex: 1; text-align: center; border: 1px solid var(--bordo); border-radius: 12px; padding: 6px; background: var(--bg); }
   .disco small { display: block; color: var(--tenue); }
   .disco b { font-size: 28px; }
-  .disco.nuovo { border-color: var(--arancio); background: var(--arancio); color: #fff; }
-  .disco.nuovo small { color: #fff; }
+  .disco.nuovo { border-color: var(--arancio); background: var(--arancio); color: var(--su); }
+  .disco.nuovo small { color: var(--su); }
   #recenti ul { list-style: none; padding: 0; margin: 0 0 8px; }
   #recenti li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordo); font-size: 14px; }
   #indietro { width: 100%; font-size: 14px; }
-  footer { position: fixed; bottom: 0; left: 0; right: 0; max-width: 430px; margin: auto; padding: 8px 12px 12px; background: linear-gradient(transparent, var(--bg) 18%); }
   #timer { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 6px 10px; border: 2px solid var(--blu); border-radius: 14px; background: var(--card); }
-  #timer.finito { border-color: var(--verde); background: #0f2b25; }
+  #timer.finito { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 16%, var(--bg)); }
   #tempo { flex: 1; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  #salva { width: 100%; min-height: 54px; background: var(--blu); border-color: var(--blu); color: #fff; font-size: 18px; font-weight: 700; }
   #toast { display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid var(--bordo); border-radius: 10px; padding: 4px 4px 4px 14px; margin-bottom: 8px; min-height: 52px; }
   dialog { background: var(--card); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 400px); }
   dialog label { display: block; margin-bottom: 10px; }
   dialog label input { width: 100%; padding: 0 10px; }
   #chiedi .scelta { flex-direction: column; margin: 0; }
   #chiedi button { min-height: 48px; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; max-width: 430px; margin: auto; z-index: 5; background: var(--bg); border-top: 1px solid var(--bordo); padding: 8px 12px 12px; }
+  #salva { width: 100%; min-height: 52px; background: var(--blu); border-color: var(--blu); color: var(--su); font-size: 18px; font-weight: 700; }
+  .tendine { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .tendine button { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 52px; font-weight: 700; border: 2px solid var(--c); border-bottom-width: 5px; border-radius: 12px; background: color-mix(in srgb, var(--c) 12%, var(--bg)); }
+  .tendine button[aria-expanded="true"] { background: var(--c); color: var(--su); }
+  .tendine svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .tendine .chev { transition: transform .25s; } .tendine [aria-expanded="true"] .chev { transform: rotate(180deg); }
+  #t-bil, #f-bil { --c: var(--verde); } #t-ese, #f-ese { --c: var(--arancio); }
+  .foglio { position: fixed; left: 0; right: 0; bottom: 0; max-width: 430px; margin: auto; z-index: 4; height: 80vh; padding-bottom: 140px; overflow-y: auto; background: var(--card); border: 2px solid var(--c); border-radius: 18px 18px 0 0; transform: translateY(105%); visibility: hidden; transition: transform .3s cubic-bezier(.16, 1, .3, 1), visibility 0s .3s; }
+  .foglio.aperto { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+  .foglio h3 { margin: 14px 14px 8px; font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--testo); }
+  .foglio img { display: block; width: 100%; height: auto; margin: 0 0 12px; border: 1px solid var(--bordo); border-radius: 12px; background: #fff; }
+  .foglio .imm { padding: 0 14px; }
+  .foglio figcaption, .foglio .tenue { padding: 0 14px 10px; }
+  .riparti { margin: 4px 0 10px; border: 2px solid var(--arancio); border-radius: 14px; background: color-mix(in srgb, var(--arancio) 12%, var(--bg)); padding: 0 12px; }
+  .riparti summary { display: flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; }
+  .riparti p { margin: 0 0 8px; font-size: 14px; }
+  .riparti .scelta { margin-bottom: 8px; }
+  .riparti .scelta button[aria-pressed="true"] { background: var(--arancio); border-color: var(--arancio); }
+  #vai { width: 100%; min-height: 50px; margin-bottom: 12px; font-weight: 700; background: var(--arancio); border-color: var(--arancio); color: var(--su); }
+  #annulla-giro { width: 100%; margin-bottom: 12px; }
+  @media (prefers-reduced-motion: reduce) { .foglio, .tendine .chev { transition: none; } }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -101,6 +122,14 @@
 </div>
 <div class="scelta" role="group" aria-label="Quale giornata" id="giorni"></div>
 <button type="button" id="aggiorna">Aggiorna piano</button>
+<details class="riparti" id="riparti">
+  <summary>Ho saltato un giorno: cambia la routine</summary>
+  <p>Scegli la giornata che inizia oggi. Le giornate a casa dopo si spostano di conseguenza su Notion.</p>
+  <div class="scelta" id="da-oggi" role="group" aria-label="Da oggi inizia"></div>
+  <p class="tenue" id="giro"></p>
+  <button type="button" id="vai">Aggiorna routine su Notion</button>
+  <button type="button" id="annulla-giro" hidden>↶ Annulla il cambio</button>
+</details>
 <h2 id="titolo"></h2>
 <div class="tenue" id="info"></div>
 <label class="data tenue" id="quando">Data <input type="date" id="data"></label>
@@ -115,7 +144,14 @@
   <div id="toast" role="status" hidden><span></span><button type="button" id="annulla">Annulla</button></div>
   <div id="timer" role="timer" hidden><output id="tempo"></output><button type="button" id="piu15">+15 s</button><button type="button" id="stop">Stop</button></div>
   <button type="button" id="salva" disabled>SALVA ALLENAMENTO</button>
+  <div class="tendine">
+    <button type="button" id="t-bil" aria-expanded="false" aria-controls="f-bil"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 9a4 4 0 0 1 8 0M12 9l2-2"/></svg>Bilancia<svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button type="button" id="t-ese" aria-expanded="false" aria-controls="f-ese"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Esercizi<svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  </div>
 </footer>
+
+<section class="foglio" id="f-bil" aria-label="Grafici bilancia"><h3>Bilancia</h3><div class="imm"></div></section>
+<section class="foglio" id="f-ese" aria-label="Grafici allenamento"><h3>Esercizi</h3><div class="imm"></div></section>
 
 <dialog id="impostazioni">
   <form method="dialog">
@@ -172,16 +208,8 @@ function chiedi(testo, scelte) {
 }
 
 // --- timer: si conta sull'orario di fine, così resta giusto anche se il browser rallenta ---
-let fine = 0, intervallo, sveglio, audio;
-function suona() {
-  navigator.vibrate?.([300, 150, 300]);
-  if (!audio) return;
-  const o = audio.createOscillator();
-  o.connect(audio.destination);
-  o.frequency.value = 880;
-  o.start();
-  o.stop(audio.currentTime + 0.6);
-}
+let fine = 0, intervallo, sveglio;
+const suona = () => navigator.vibrate?.([300, 150, 300]); // nessun suono, solo vibrazione
 function tic() {
   const resta = secondiRimasti(fine, Date.now());
   $('tempo').textContent = resta ? mmss(resta) : 'Via';
@@ -197,8 +225,6 @@ async function tieniAcceso() {
 }
 function parti(secondi) {
   fine = Date.now() + secondi * 1000;
-  // L'audio si prepara qui, dentro un tocco: dal timer il telefono lo bloccherebbe.
-  try { audio ??= new AudioContext(); audio.resume(); } catch {}
   $('timer').hidden = false;
   clearInterval(intervallo);
   intervallo = setInterval(tic, 250);
@@ -390,6 +416,7 @@ function tutto() {
   document.querySelector('main').replaceChildren(...contenuto());
   disegnaData();
   disegnaStato();
+  disegnaRiparti();
   conta();
 }
 
@@ -575,6 +602,82 @@ $('impostazioni').onclose = () => {
   mostraErrore('');
   invia();
 };
+
+// --- Progressi: le immagini sono quelle delle pagine Notion, lette dallo script ---
+let grafici = null, graficiAl = 0;
+const SCHEDE = { 't-bil': ['f-bil', 'Bilancia'], 't-ese': ['f-ese', 'Allenamento'] };
+function chiudiFogli() {
+  for (const [t, [f]] of Object.entries(SCHEDE)) { $(t).setAttribute('aria-expanded', 'false'); $(f).classList.remove('aperto'); }
+}
+function disegnaFoglio(f, nome) {
+  const box = $(f).querySelector('.imm');
+  const imm = grafici?.find((g) => g.nome === nome)?.immagini ?? [];
+  box.replaceChildren(...(imm.length ? imm.map((i) => el(`<figure style="margin:0"><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption class="tenue">${esc(i.didascalia)}</figcaption>` : ''}</figure>`))
+    : [el('<p class="tenue">Nessuna immagine su Notion.</p>')]));
+}
+async function caricaGrafici() {
+  const config = leggi('config', null);
+  if (!config) return $('ingranaggio').click();
+  if (grafici && Date.now() - graficiAl < 30 * 60 * 1000) return; // gli indirizzi di Notion scadono dopo circa un'ora
+  for (const [, [f]] of Object.entries(SCHEDE)) $(f).querySelector('.imm').replaceChildren(el('<p class="tenue">Carico da Notion…</p>'));
+  try {
+    const r = await (await fetch(config.url, { method: 'POST', body: JSON.stringify({ chiave: config.chiave, grafici: true }), signal: AbortSignal.timeout(60000) })).json();
+    if (!r.ok) throw new Error(r.errore);
+    grafici = r.grafici;
+    graficiAl = Date.now();
+  } catch (e) {
+    for (const [, [f]] of Object.entries(SCHEDE)) $(f).querySelector('.imm').replaceChildren(el(`<p class="tenue">Non riesco a leggere Notion: ${esc(e.message || 'senza rete')}</p>`));
+    return;
+  }
+  for (const [, [f, nome]] of Object.entries(SCHEDE)) disegnaFoglio(f, nome);
+}
+for (const [t, [f, nome]] of Object.entries(SCHEDE)) {
+  $(t).onclick = async () => {
+    const apri = $(t).getAttribute('aria-expanded') !== 'true';
+    chiudiFogli();
+    if (!apri) return;
+    $(t).setAttribute('aria-expanded', 'true');
+    $(f).classList.add('aperto');
+    await caricaGrafici();
+    if (grafici) disegnaFoglio(f, nome);
+  };
+}
+
+// --- «Da oggi inizia la giornata X»: lo script riallinea routine e giorni su Notion ---
+let daOggi = '';
+function disegnaRiparti() {
+  const giri = [...new Set(piano.filter((r) => r.luogo === 'A casa').map((r) => r.giornata))];
+  $('riparti').hidden = !giri.length;
+  daOggi ||= previsto?.giornata && giri.includes(previsto.giornata) ? previsto.giornata : giri[0];
+  $('da-oggi').replaceChildren(...giri.map((g) => {
+    const b = el(`<button type="button" aria-pressed="${g === daOggi}">Da oggi ${esc(g.split(' · ')[0])}</button>`);
+    b.onclick = () => { daOggi = g; disegnaRiparti(); };
+    return b;
+  }));
+  const i = giri.indexOf(daOggi);
+  $('giro').textContent = giri.length ? 'Poi: ' + giri.map((_, k) => giri[(i + k) % giri.length].split(' · ')[0]).join(', ') + '.' : '';
+}
+async function chiamaGiro(corpo, avvisoOk) {
+  const config = leggi('config', null);
+  if (!config) return $('ingranaggio').click();
+  $('vai').disabled = true;
+  try {
+    const r = await (await fetch(config.url, { method: 'POST', body: JSON.stringify({ chiave: config.chiave, ...corpo }), signal: AbortSignal.timeout(90000) })).json();
+    if (!r.ok) throw new Error(r.errore === 'chiave' ? 'chiave errata' : r.errore);
+    piano = r.piano;
+    scrivi('piano', piano);
+    $('annulla-giro').hidden = !r.annullabile;
+    scegliOggi();
+    tutto();
+    avviso(avvisoOk, false);
+  } catch (e) {
+    mostraErrore('Routine non aggiornata: ' + (e.message || 'senza rete'));
+  } finally {
+    $('vai').disabled = false;
+  }
+}
+$('vai').onclick = () => chiamaGiro({ riallinea: { giornata: daOggi, data: oggi() } }, 'Routine aggiornata su Notion');
+$('annulla-giro').onclick = () => chiamaGiro({ annullaRiallinea: true }, 'Cambio annullato');
 
 addEventListener('online', () => invia());
 document.addEventListener('visibilitychange', () => {
